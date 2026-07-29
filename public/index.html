@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mehran University of Engineering & Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-deep: #073D24;
+    --green: #0B5D36;
+    --green-light: #1E8449;
+    --mint: #EAF6EF;
+    --ink: #14181A;
+    --ink-soft: #4B5A52;
+    --gold: #C9A227;
+    --white: #FFFFFF;
+    --line: #DCE8E1;
+    --radius: 18px;
+    --maxw: 1180px;
+  }
+
+  /* ============ NAME TO EDIT ============ */
+  /* Replace "YOUR NAME" below (search for id="student-name") */
+  /* ======================================= */
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Poppins', sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  img{max-width:100%; display:block;}
+  a{text-decoration:none; color:inherit;}
+  ul{list-style:none;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 32px;}
+  @media (max-width:640px){ .wrap{padding:0 20px;} }
+
+  ::selection{ background:var(--gold); color:var(--ink); }
+
+  button{font-family:inherit; cursor:pointer; border:none;}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ================= SHUTTER / GATE INTRO ================= */
+  #shutter{
+    position:fixed; inset:0; z-index:9999;
+    pointer-events:none;
+  }
+  #shutter .panel{
+    position:absolute; top:0; height:100%; width:50%;
+    background:linear-gradient(160deg, var(--green-deep), var(--green) 70%);
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 1.1s cubic-bezier(.76,0,.24,1);
+  }
+  #shutter .panel.left{ left:0; transform-origin:left; border-right:1px solid rgba(255,255,255,.08); }
+  #shutter .panel.right{ right:0; transform-origin:right; border-left:1px solid rgba(255,255,255,.08); }
+  #shutter.open .panel.left{ transform: translateX(-100%); }
+  #shutter.open .panel.right{ transform: translateX(100%); }
+  #shutter.hide{ display:none; }
+
+  #shutter .gate-mark{
+    color:var(--white);
+    text-align:center;
+    opacity:1;
+    transition:opacity .4s ease;
+  }
+  #shutter.open .gate-mark{ opacity:0; }
+  #shutter .gate-mark .crest{
+    width:64px; height:64px; margin:0 auto 18px;
+    border:2px solid var(--gold);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:20px; letter-spacing:1px;
+    color:var(--gold);
+  }
+  #shutter .gate-mark p{
+    font-size:12px; letter-spacing:4px; font-weight:500; color:rgba(255,255,255,.75);
+  }
+
+  /* subtle scan-line shimmer while closed */
+  #shutter .panel::after{
+    content:"";
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,.03) 0 2px, transparent 2px 4px);
+  }
+
+  /* ================= NAV ================= */
+  header{
+    position:sticky; top:0; z-index:500;
+    background:rgba(255,255,255,.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; }
+  .brand .dot{ width:10px; height:10px; border-radius:50%; background:var(--gold); }
+  .brand span{ font-size:15px; }
+  .navlinks{ display:flex; gap:30px; align-items:center; }
+  .navlinks a{ font-size:14px; font-weight:500; color:var(--ink-soft); transition:color .2s; }
+  .navlinks a:hover{ color:var(--green); }
+  .nav-cta{ display:flex; gap:12px; align-items:center; }
+  .btn{
+    padding:11px 22px; border-radius:999px; font-size:14px; font-weight:600;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn-primary{ background:var(--green); color:var(--white); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(11,93,54,.28); }
+  .btn-ghost{ background:transparent; color:var(--green); border:1.5px solid var(--green); }
+  .btn-ghost:hover{ background:var(--mint); }
+  @media (max-width:900px){ .navlinks{ display:none; } }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    padding:120px 0 90px;
+    text-align:center;
+    background:
+      radial-gradient(700px 380px at 50% -10%, rgba(11,93,54,.08), transparent 70%);
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:600; letter-spacing:3px; color:var(--green);
+    background:var(--mint); padding:8px 16px; border-radius:999px;
+    margin-bottom:28px;
+    opacity:0; transform:translateY(14px);
+    animation: rise .7s ease forwards;
+    animation-delay: .15s;
+  }
+  h1.fullform{
+    font-weight:900; text-transform:uppercase;
+    font-size:clamp(34px, 6vw, 84px);
+    line-height:1.02; letter-spacing:.5px;
+    color:var(--ink);
+    opacity:0; transform:translateY(22px);
+    animation: rise .8s ease forwards;
+    animation-delay:.3s;
+  }
+  h1.fullform em{
+    font-style:normal;
+    background:linear-gradient(100deg, var(--green) 0%, var(--green-light) 60%, var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .presented-by{
+    margin-top:22px; font-size:14px; font-weight:600; letter-spacing:1px; color:var(--ink-soft);
+    opacity:0; animation: rise .8s ease forwards; animation-delay:.5s;
+  }
+  .presented-by span#student-name{
+    font-weight:400; color:var(--ink); letter-spacing:.5px; text-transform:none;
+  }
+  .hero-sub{
+    max-width:640px; margin:26px auto 0; font-size:16px; color:var(--ink-soft); line-height:1.7;
+    opacity:0; animation: rise .8s ease forwards; animation-delay:.65s;
+  }
+  .hero-actions{
+    margin-top:36px; display:flex; gap:16px; justify-content:center;
+    opacity:0; animation: rise .8s ease forwards; animation-delay:.8s;
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+
+  /* floating campus strip */
+  .hero-image{
+    margin-top:64px; border-radius:24px; overflow:hidden;
+    max-width:960px; margin-inline:auto;
+    box-shadow:0 30px 70px rgba(7,61,36,.18);
+    opacity:0; animation: rise 1s ease forwards; animation-delay:1s;
+  }
+  .hero-image img{ width:100%; height:340px; object-fit:cover; }
+
+  /* ================= STATS ================= */
+  .stats{ padding:70px 0; background:var(--mint); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .stats-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+  }
+  @media (max-width:800px){ .stats-grid{ grid-template-columns:repeat(2,1fr); } }
+  .stat-card{ text-align:center; }
+  .stat-num{ font-size:clamp(30px,4vw,46px); font-weight:800; color:var(--green); }
+  .stat-label{ font-size:13px; color:var(--ink-soft); font-weight:500; margin-top:6px; letter-spacing:.3px; }
+
+  /* ================= SECTION HEADER ================= */
+  .section{ padding:90px 0; }
+  .section-head{ max-width:620px; margin-bottom:50px; }
+  .section-head .tag{ font-size:12px; font-weight:700; letter-spacing:3px; color:var(--gold); text-transform:uppercase; }
+  .section-head h2{ font-size:clamp(26px,3.4vw,40px); font-weight:800; margin-top:10px; }
+  .section-head p{ color:var(--ink-soft); margin-top:14px; line-height:1.7; font-size:15px; }
+
+  /* ================= ADMISSIONS ================= */
+  .admissions-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:900px){ .admissions-grid{ grid-template-columns:1fr; } }
+  .adm-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:30px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    background:var(--white);
+  }
+  .adm-card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px rgba(7,61,36,.1); border-color:var(--green-light); }
+  .adm-card .num{ font-size:12px; font-weight:700; color:var(--gold); letter-spacing:2px; }
+  .adm-card h3{ font-size:19px; font-weight:700; margin:14px 0 10px; }
+  .adm-card p{ font-size:14px; color:var(--ink-soft); line-height:1.65; margin-bottom:18px; }
+  .adm-card a.link{ font-size:13px; font-weight:700; color:var(--green); }
+
+  /* ================= DEPARTMENTS ================= */
+  .dept-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  }
+  @media (max-width:900px){ .dept-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .dept-grid{ grid-template-columns:1fr; } }
+  .dept-chip{
+    border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    font-size:14px; font-weight:500; display:flex; align-items:center; gap:10px;
+    transition:background .2s, border-color .2s;
+  }
+  .dept-chip:hover{ background:var(--mint); border-color:var(--green-light); }
+  .dept-chip .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); flex-shrink:0; }
+
+  /* ================= NEWS ================= */
+  .news-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media (max-width:900px){ .news-grid{ grid-template-columns:1fr; } }
+  .news-card{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--white); }
+  .news-card .thumb{ height:150px; background:linear-gradient(135deg, var(--green), var(--green-deep)); position:relative; }
+  .news-card .thumb .tag{
+    position:absolute; bottom:12px; left:14px; background:var(--white); color:var(--green);
+    font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; letter-spacing:.5px;
+  }
+  .news-card .body{ padding:20px; }
+  .news-card .date{ font-size:12px; color:var(--gold); font-weight:700; letter-spacing:1px; }
+  .news-card h4{ font-size:15.5px; font-weight:700; margin:10px 0 8px; line-height:1.4; }
+  .news-card p{ font-size:13px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ================= CTA BAND ================= */
+  .cta-band{
+    background:linear-gradient(120deg, var(--green-deep), var(--green));
+    border-radius:28px; padding:60px 48px; color:var(--white);
+    display:flex; align-items:center; justify-content:space-between; gap:30px;
+    margin:0 32px;
+  }
+  @media (max-width:900px){ .cta-band{ flex-direction:column; text-align:center; margin:0 20px; padding:44px 26px;} }
+  .cta-band h3{ font-size:clamp(22px,3vw,32px); font-weight:800; max-width:480px; }
+  .cta-band p{ opacity:.85; margin-top:10px; font-size:14px; max-width:440px; }
+  .cta-band .btn-primary{ background:var(--white); color:var(--green); }
+
+  /* ================= FOOTER ================= */
+  footer{ padding:70px 0 30px; }
+  .foot-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:40px; border-bottom:1px solid var(--line); }
+  @media (max-width:800px){ .foot-grid{ grid-template-columns:1fr 1fr; } }
+  .foot-grid h5{ font-size:13px; font-weight:700; letter-spacing:1px; margin-bottom:16px; color:var(--ink); }
+  .foot-grid ul li{ margin-bottom:10px; }
+  .foot-grid ul li a{ font-size:13.5px; color:var(--ink-soft); }
+  .foot-grid ul li a:hover{ color:var(--green); }
+  .foot-bottom{ display:flex; justify-content:space-between; align-items:center; padding-top:24px; flex-wrap:wrap; gap:12px; }
+  .foot-bottom p{ font-size:12.5px; color:var(--ink-soft); }
+
+  /* ================= AUTH MODAL ================= */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(7,20,13,.55); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:2000; padding:20px;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    background:var(--white); border-radius:20px; width:100%; max-width:400px; padding:36px;
+    box-shadow:0 40px 80px rgba(0,0,0,.3);
+    animation: rise .35s ease forwards;
+  }
+  .modal h3{ font-size:20px; font-weight:800; margin-bottom:6px; }
+  .modal p.sub{ font-size:13px; color:var(--ink-soft); margin-bottom:24px; }
+  .field{ margin-bottom:16px; }
+  .field label{ font-size:12.5px; font-weight:600; display:block; margin-bottom:6px; }
+  .field input{
+    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; font-size:14px; font-family:inherit;
+    transition:border-color .2s;
+  }
+  .field input:focus{ border-color:var(--green); outline:none; }
+  .modal .btn-primary{ width:100%; padding:13px; margin-top:6px; }
+  .modal .switch{ text-align:center; margin-top:16px; font-size:13px; color:var(--ink-soft); }
+  .modal .switch a{ color:var(--green); font-weight:700; }
+  .modal .close{ position:absolute; top:18px; right:18px; background:none; font-size:20px; color:var(--ink-soft); }
+  .modal-wrap{ position:relative; }
+
+  /* ================= CHATBOT WIDGET ================= */
+  #chat-toggle{
+    position:fixed; bottom:26px; right:26px; z-index:1500;
+    width:60px; height:60px; border-radius:50%;
+    background:var(--green); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 30px rgba(11,93,54,.35);
+    transition:transform .2s ease;
+    font-size:26px;
+    text-decoration:none;
+  }
+  #chat-toggle:hover{ transform:scale(1.08); }
+  #chat-toggle .pulse{
+    position:absolute; inset:0; border-radius:50%; background:var(--green);
+    animation:pulse 2.2s infinite; opacity:.5;
+  }
+  @keyframes pulse{ 0%{transform:scale(1); opacity:.5;} 70%{transform:scale(1.6); opacity:0;} 100%{opacity:0;} }
+
+  #chat-window{
+    position:fixed; bottom:100px; right:26px; z-index:1500;
+    width:360px; max-width:calc(100vw - 40px); height:480px;
+    background:var(--white); border-radius:20px; overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.25);
+    display:flex; flex-direction:column;
+    transform:translateY(20px) scale(.97); opacity:0; pointer-events:none;
+    transition:all .28s cubic-bezier(.2,.9,.3,1.2);
+  }
+  #chat-window.open{ transform:translateY(0) scale(1); opacity:1; pointer-events:all; }
+  .chat-head{
+    background:linear-gradient(120deg, var(--green-deep), var(--green));
+    color:var(--white); padding:18px 20px; display:flex; align-items:center; gap:10px;
+  }
+  .chat-head .avatar{
+    width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.18);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;
+  }
+  .chat-head div h4{ font-size:14px; font-weight:700; }
+  .chat-head div p{ font-size:11px; opacity:.8; }
+  .chat-body{ flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; background:#FAFCFB; }
+  .msg{ max-width:82%; padding:10px 14px; border-radius:14px; font-size:13.5px; line-height:1.5; }
+  .msg.bot{ background:var(--white); border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:4px; }
+  .msg.user{ background:var(--green); color:var(--white); align-self:flex-end; border-bottom-right-radius:4px; }
+  .chat-input{ display:flex; gap:8px; padding:14px; border-top:1px solid var(--line); }
+  .chat-input input{
+    flex:1; border:1.5px solid var(--line); border-radius:999px; padding:10px 16px; font-size:13.5px; font-family:inherit;
+  }
+  .chat-input input:focus{ outline:none; border-color:var(--green); }
+  .chat-input button{
+    width:38px; height:38px; border-radius:50%; background:var(--green); color:var(--white); font-size:16px;
+  }
+  .typing{ display:flex; gap:4px; padding:10px 14px; }
+  .typing span{ width:6px; height:6px; border-radius:50%; background:var(--ink-soft); animation:blink 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay:.2s; }
+  .typing span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,60%,100%{ opacity:.3; } 30%{ opacity:1; } }
+</style>
+</head>
+<body>
+
+<!-- ============ SHUTTER / GATE INTRO ============ -->
+<div id="shutter">
+  <div class="panel left">
+    <div class="gate-mark">
+      <div class="crest">MUET</div>
+      <p>JAMSHORO &middot; SINDH</p>
+    </div>
+  </div>
+  <div class="panel right"></div>
+</div>
+
+<!-- ============ NAV ============ -->
+<header>
+  <nav class="wrap">
+    <a href="#" class="brand"><span class="dot"></span><span>MUET Jamshoro</span></a>
+    <ul class="navlinks">
+      <li><a href="#admissions">Admissions</a></li>
+      <li><a href="#departments">Departments</a></li>
+      <li><a href="#news">News</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn btn-ghost" id="open-signin">Sign In</button>
+      <button class="btn btn-primary" id="open-signup">Sign Up</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">OFFICIAL STUDENT PORTAL &middot; EST. 1963</span>
+    <h1 class="fullform">MEHRAN UNIVERSITY OF<br><em>ENGINEERING &amp; TECHNOLOGY</em></h1>
+    <p class="presented-by">DESIGNED &amp; DEVELOPED BY <span id="student-name">YOUR NAME</span></p>
+    <p class="hero-sub">A unified portal for MUET, Jamshoro — admissions, departments, and campus news in one place, with an AI assistant that answers your questions about the university instantly.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="hero-signup">Create Account</button>
+      <a href="#admissions" class="btn btn-ghost">Explore Admissions</a>
+    </div>
+    <div class="hero-image">
+      <img src="https://www.muet.edu.pk/sites/default/files/images/2025-01/283442259_565037421731801_4659015731608081295_n.jpg" alt="MUET campus">
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat-card"><div class="stat-num">18</div><div class="stat-label">Departments</div></div>
+    <div class="stat-card"><div class="stat-num">35,000</div><div class="stat-label">Alumni Worldwide</div></div>
+    <div class="stat-card"><div class="stat-num">6,000</div><div class="stat-label">Enrolled Students</div></div>
+    <div class="stat-card"><div class="stat-num">200+</div><div class="stat-label">PhD Faculty Members</div></div>
+  </div>
+</section>
+
+<!-- ============ ADMISSIONS ============ -->
+<section class="section" id="admissions">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">Admissions 2026-27</span>
+      <h2>Three ways to start at MUET</h2>
+      <p>From undergraduate engineering to postgraduate research, MUET offers pathways for every stage of your academic journey.</p>
+    </div>
+    <div class="admissions-grid">
+      <div class="adm-card">
+        <span class="num">01</span>
+        <h3>Undergraduate Programs</h3>
+        <p>24+ programs across engineering, architecture, and city &amp; regional planning — B.E., B.Arch and BS degrees.</p>
+        <a class="link" href="https://www.muet.edu.pk/admissions/undergraduate-programs">View programs &rarr;</a>
+      </div>
+      <div class="adm-card">
+        <span class="num">02</span>
+        <h3>Postgraduate Programs</h3>
+        <p>Master's and PhD programs led by 200+ PhD faculty across research-intensive departments and institutes.</p>
+        <a class="link" href="https://www.muet.edu.pk/admissions/postgraduate-programs">View programs &rarr;</a>
+      </div>
+      <div class="adm-card">
+        <span class="num">03</span>
+        <h3>PITP Free IT Training</h3>
+        <p>Government-backed free IT training program giving students industry-ready digital skills at no cost.</p>
+        <a class="link" href="https://www.muet.edu.pk/admissions/it-training-programs/pitp">Learn more &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEPARTMENTS ============ -->
+<section class="section" id="departments" style="background:var(--mint); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">18 Departments</span>
+      <h2>A diverse academic ecosystem</h2>
+      <p>4 Faculties, 5 Institutes, and 18 Departments spanning engineering, architecture, and applied sciences.</p>
+    </div>
+    <div class="dept-grid">
+      <div class="dept-chip"><span class="dot"></span>Architecture</div>
+      <div class="dept-chip"><span class="dot"></span>Civil Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Computer Systems Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Electrical Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Electronic Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Mechanical Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Mechatronic Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Chemical Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Software Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Telecommunication Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Textile Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Mining Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Metallurgy &amp; Materials Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Industrial Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>Bio-Medical Engineering</div>
+      <div class="dept-chip"><span class="dot"></span>City &amp; Regional Planning</div>
+      <div class="dept-chip"><span class="dot"></span>Basic Sciences &amp; Related Studies</div>
+      <div class="dept-chip"><span class="dot"></span>Petroleum &amp; Natural Gas Engineering</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWS ============ -->
+<section class="section" id="news">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">Campus Updates</span>
+      <h2>Latest news &amp; events</h2>
+      <p>Stay current with admissions results, faculty positions, and research announcements from MUET.</p>
+    </div>
+    <div class="news-grid">
+      <div class="news-card">
+        <div class="thumb"><span class="tag">Admissions</span></div>
+        <div class="body">
+          <div class="date">18 JUL 2026</div>
+          <h4>Pre-Admissions Test Results 2026-27</h4>
+          <p>Latest outcomes of MUET's Pre-Admission Test are now available for candidates.</p>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="thumb"><span class="tag">ORIC</span></div>
+        <div class="body">
+          <div class="date">27 JUL 2026</div>
+          <h4>Two-Week Short Course on OHSE Management</h4>
+          <p>ORIC announces a hybrid short course on Occupational Health, Safety &amp; Environment.</p>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="thumb"><span class="tag">Careers</span></div>
+        <div class="body">
+          <div class="date">16 JUL 2026</div>
+          <h4>Faculty Position — Department of Civil Engineering</h4>
+          <p>Applications invited for Lecturer positions on contract basis, domiciled in Sindh.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section style="padding:20px 0 100px;">
+  <div class="cta-band">
+    <div>
+      <h3>Have a question about MUET?</h3>
+      <p>Ask the assistant in the corner — admissions, departments, deadlines, and more, answered instantly.</p>
+    </div>
+    <a class="btn btn-primary" href="chat.html">Ask the Assistant</a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#" class="brand"><span class="dot"></span><span>MUET Jamshoro</span></a>
+        <p style="font-size:13px; color:var(--ink-soft); margin-top:14px; max-width:280px; line-height:1.6;">Mehran University of Engineering &amp; Technology, Jamshoro, 76062, Sindh, Pakistan.</p>
+      </div>
+      <div>
+        <h5>EXPLORE</h5>
+        <ul>
+          <li><a href="#admissions">Admissions</a></li>
+          <li><a href="#departments">Departments</a></li>
+          <li><a href="#news">News &amp; Events</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>RESOURCES</h5>
+        <ul>
+          <li><a href="https://exam.muet.edu.pk/">Examinations</a></li>
+          <li><a href="https://alumni.muet.edu.pk/">Alumni Network</a></li>
+          <li><a href="https://oric.muet.edu.pk/">ORIC</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>CONTACT</h5>
+        <ul>
+          <li><a href="tel:+92222772250">+92 (22) 2772250-73</a></li>
+          <li><a href="https://www.muet.edu.pk">muet.edu.pk</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>&copy; 2026 Mehran UET, Jamshoro. Student portal built by <span id="student-name-footer">Your Name</span>.</p>
+      <p>Not an official University IT system — independent student project.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ AUTH MODAL ============ -->
+<div class="modal-overlay" id="auth-overlay">
+  <div class="modal modal-wrap">
+    <button class="close" id="close-modal">&times;</button>
+    <h3 id="modal-title">Create your account</h3>
+    <p class="sub" id="modal-sub">Sign up with your student email to save your chat history and track admissions updates.</p>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" placeholder="you@muet.edu.pk">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="modal-submit">Create Account</button>
+    <p class="switch" id="modal-switch">Already have an account? <a href="#" id="to-signin">Sign in</a></p>
+  </div>
+</div>
+
+<!-- ============ CHATBOT LAUNCH BUTTON (opens full page) ============ -->
+<a id="chat-toggle" href="chat.html" aria-label="Open MUET assistant">
+  <span class="pulse"></span>
+  <span style="position:relative;">💬</span>
+</a>
+
+<script>
+  // ---------------- SHUTTER INTRO ----------------
+  window.addEventListener('load', () => {
+    const shutter = document.getElementById('shutter');
+    setTimeout(() => {
+      shutter.classList.add('open');
+      setTimeout(() => shutter.classList.add('hide'), 1200);
+    }, 700);
+  });
+
+  // ---------------- AUTH MODAL ----------------
+  const overlay = document.getElementById('auth-overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalSub = document.getElementById('modal-sub');
+  const modalSubmit = document.getElementById('modal-submit');
+  const modalSwitch = document.getElementById('modal-switch');
+
+  function setSignup(){
+    modalTitle.textContent = 'Create your account';
+    modalSub.textContent = 'Sign up with your student email to save your chat history and track admissions updates.';
+    modalSubmit.textContent = 'Create Account';
+    modalSwitch.innerHTML = 'Already have an account? <a href="#" id="to-signin">Sign in</a>';
+    document.getElementById('to-signin').onclick = (e) => { e.preventDefault(); setSignin(); };
+  }
+  function setSignin(){
+    modalTitle.textContent = 'Welcome back';
+    modalSub.textContent = 'Sign in to continue to your MUET portal.';
+    modalSubmit.textContent = 'Sign In';
+    modalSwitch.innerHTML = "Don't have an account? <a href=\"#\" id=\"to-signup\">Sign up</a>";
+    document.getElementById('to-signup').onclick = (e) => { e.preventDefault(); setSignup(); };
+  }
+  function openModal(mode){
+    overlay.classList.add('show');
+    mode === 'signin' ? setSignin() : setSignup();
+  }
+  document.getElementById('open-signup').onclick = () => openModal('signup');
+  document.getElementById('hero-signup').onclick = () => openModal('signup');
+  document.getElementById('open-signin').onclick = () => openModal('signin');
+  document.getElementById('close-modal').onclick = () => overlay.classList.remove('show');
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('show'); });
+
+  // NOTE FOR DEVELOPER:
+  // Replace modalSubmit.onclick below with real Supabase auth calls, e.g.:
+  // const { data, error } = await supabase.auth.signUp({ email, password })
+  // const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  modalSubmit.onclick = () => {
+    alert('Hook this button to Supabase auth.signUp() / signInWithPassword(). See comment in <script>.');
+  };
+
+</script>
+</body>
+</html>
