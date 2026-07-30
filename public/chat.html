@@ -262,16 +262,16 @@
 --------------------------------------------------------------------------- */
 const SUPABASE_URL = "YOUR_SUPABASE_URL";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-let supabase = null;
+let sb = null;
 try{
   if(SUPABASE_URL.startsWith("http")){
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 }catch(e){ console.warn("Supabase not configured yet"); }
 
 async function loadUser(){
-  if(!supabase) return;
-  const { data:{ session } } = await supabase.auth.getSession();
+  if(!sb) return;
+  const { data:{ session } } = await sb.auth.getSession();
   if(session){
     const email = session.user.email;
     document.getElementById('userLabel').textContent = email;
