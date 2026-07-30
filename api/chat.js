@@ -39,6 +39,11 @@ When a student asks "how much CPN do I need for [department]":
 
 Keep responses concise, warm, and practical. Use simple formatting (short paragraphs, occasional bold for key numbers) — no long markdown tables. If asked something unrelated to MUET admissions, gently redirect back to how you can help with admissions.`;
 
+// Uses Groq's free, OpenAI-compatible Chat Completions API.
+// Set GROQ_API_KEY in Vercel Project Settings > Environment Variables
+// (get a key at https://console.groq.com/keys)
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -49,31 +54,36 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'messages array required' });
   }
 
+  // Groq's API is OpenAI-compatible: system prompt goes as a message
+  // with role "system", and history uses "user"/"assistant" roles directly.
+  const groqMessages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    ...messages.map(m => ({ role: m.role, content: m.content }))
+  ];
+
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: GROQ_MODEL,
+        messages: groqMessages,
         max_tokens: 700,
-        system: SYSTEM_PROMPT,
-        messages: messages.map(m => ({ role: m.role, content: m.content }))
+        temperature: 0.6
       })
     });
 
     const data = await response.json();
 
     if (data.error) {
-      console.error('Anthropic API error:', data.error);
+      console.error('Groq API error:', data.error);
       return res.status(500).json({ error: data.error.message || 'API error' });
     }
 
-    const textBlock = (data.content || []).find(c => c.type === 'text');
-    const reply = textBlock ? textBlock.text : "Sorry, jawab generate nahi ho saka.";
+    const reply = data?.choices?.[0]?.message?.content || "Sorry, jawab generate nahi ho saka.";
 
     return res.status(200).json({ reply });
   } catch (err) {
